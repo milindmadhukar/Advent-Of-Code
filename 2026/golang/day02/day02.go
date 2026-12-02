@@ -28,36 +28,28 @@ func (d *day02) Part1() any {
 }
 
 func (d *day02) Part2() any {
-	n := len(d.waypoints)
+	numWaypoints := len(d.waypoints)
 	totalDistance := 0
 	counts := utils.CountOfAll(d.program)
 	idx := 0
 
-	remaining := 0
-	for i := range n {
-		remaining += counts[d.waypoints[i]]
-	}
-
-	for remaining > 0 {
-		// Going back k waypoints = moving forward n-k, so the nearest
-		// colour behind us (k=0 is the current one) that still has
-		// instructions left is the furthest move.
-		for k := 0; k < n; k++ {
-			newIdx := (idx - k + n) % n
-			c := d.waypoints[newIdx]
-			if counts[c] == 0 {
+	for remainingCodes := len(d.program); remainingCodes > 0; {
+		for stepsBack := 0; stepsBack < numWaypoints; stepsBack++ {
+			newIdx := (idx - stepsBack + numWaypoints) % numWaypoints
+			programCode := d.waypoints[newIdx]
+			if counts[programCode] == 0 {
 				continue
 			}
 
-			if k == 0 {
-				// Staying on our colour: use all of them, n each.
-				totalDistance += n * counts[c]
-				remaining -= counts[c]
-				counts[c] = 0
+			if stepsBack == 0 {
+				// Staying on our colour: use all of them, numWaypoints each.
+				totalDistance += numWaypoints * counts[programCode]
+				remainingCodes -= counts[programCode]
+				counts[programCode] = 0
 			} else {
-				totalDistance += n - k
-				counts[c]--
-				remaining--
+				totalDistance += numWaypoints - stepsBack
+				counts[programCode]--
+				remainingCodes--
 				idx = newIdx
 			}
 			break
