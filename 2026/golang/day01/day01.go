@@ -5,7 +5,7 @@ import (
 )
 
 type day01 struct {
-	data      []string
+	nums []int
 }
 
 func (d *day01) Part1() any {
@@ -25,7 +25,7 @@ func Solve() *day01 {
 	// data = utils.GetInputDataFromFile("day01/example.txt")
 
 	return &day01{
-		data:      data,
+		nums: utils.StringSliceToIntegerSlice(data),
 	}
 }
 
