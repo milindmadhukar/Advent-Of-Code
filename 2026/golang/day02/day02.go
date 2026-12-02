@@ -1,11 +1,13 @@
 package day02
 
 import (
+	"strings"
+
 	"github.com/milindmadhukar/Advent-Of-Code/2026/golang/utils"
 )
 
 type day02 struct {
-	data      []string
+	chars []string
 }
 
 func (d *day02) Part1() any {
@@ -25,7 +27,6 @@ func Solve() *day02 {
 	// data = utils.GetInputDataFromFile("day02/example.txt")
 
 	return &day02{
-		data:      data,
+		chars: strings.Split(data[0], ""),
 	}
 }
-
