@@ -42,7 +42,6 @@ func (d *day02) Part2() any {
 			}
 
 			if stepsBack == 0 {
-				// Staying on our colour: use all of them, numWaypoints each.
 				totalDistance += numWaypoints * counts[programCode]
 				remainingCodes -= counts[programCode]
 				counts[programCode] = 0
