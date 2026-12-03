@@ -5,11 +5,11 @@ import (
 )
 
 type day03 struct {
-	hashes [][]int // column indexes of '#' in each row
+	trees [][]int // column indexes of '#' in each row
 }
 
 func (d *day03) Part1() any {
-	for _, line := range d.hashes {
+	for _, line := range d.trees {
 		utils.Combinations(line, 2)
 	}
 
@@ -29,7 +29,7 @@ func Solve() *day03 {
 	// data = utils.GetInputDataFromFile("day03/example.txt")
 
 	return &day03{
-		hashes: utils.Map(func(line string) []int {
+		trees: utils.Map(func(line string) []int {
 			var cols []int
 			for col, char := range line {
 				if char == '#' {
