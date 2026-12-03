@@ -5,7 +5,7 @@ import (
 )
 
 type day03 struct {
-	data      []string
+	grid [][]byte
 }
 
 func (d *day03) Part1() any {
@@ -24,8 +24,12 @@ func Solve() *day03 {
 
 	// data = utils.GetInputDataFromFile("day03/example.txt")
 
+	grid := make([][]byte, len(data))
+	for row, line := range data {
+		grid[row] = []byte(line)
+	}
+
 	return &day03{
-		data:      data,
+		grid: grid,
 	}
 }
-
