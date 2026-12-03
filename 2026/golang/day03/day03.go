@@ -24,12 +24,7 @@ func Solve() *day03 {
 
 	// data = utils.GetInputDataFromFile("day03/example.txt")
 
-	grid := make([][]byte, len(data))
-	for row, line := range data {
-		grid[row] = []byte(line)
-	}
-
 	return &day03{
-		grid: grid,
+		grid: utils.Map(func(line string) []byte { return []byte(line) }, data),
 	}
 }
