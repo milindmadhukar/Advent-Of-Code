@@ -5,10 +5,14 @@ import (
 )
 
 type day03 struct {
-	grid [][]string
+	hashes [][]int // column indexes of '#' in each row
 }
 
 func (d *day03) Part1() any {
+	for _, line := range d.hashes {
+		utils.Combinations(line, 2)
+	}
+
 	return 0
 }
 
@@ -25,6 +29,14 @@ func Solve() *day03 {
 	// data = utils.GetInputDataFromFile("day03/example.txt")
 
 	return &day03{
-		grid: utils.GetSplitData(data, ""),
+		hashes: utils.Map(func(line string) []int {
+			var cols []int
+			for col, char := range line {
+				if char == '#' {
+					cols = append(cols, col)
+				}
+			}
+			return cols
+		}, data),
 	}
 }
