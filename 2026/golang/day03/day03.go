@@ -8,6 +8,10 @@ type day03 struct {
 	trees [][]int // column indexes of '#' in each row
 }
 
+type Point struct {
+	x, y int
+}
+
 func (d *day03) Part1() any {
 	squareCount := 0
 
@@ -27,7 +31,35 @@ func (d *day03) Part1() any {
 }
 
 func (d *day03) Part2() any {
-	return 0
+	var treePoints []Point
+	treeSet := make(map[Point]bool)
+	for lineIdx, line := range d.trees {
+		for _, col := range line {
+			tree := Point{col, lineIdx}
+			treePoints = append(treePoints, tree)
+			treeSet[tree] = true
+		}
+	}
+
+	squareCount := 0
+
+	// Each pair of trees is one side of a square; the other two corners sit
+	// one perpendicular step away, on either side of that side.
+	for pair := range utils.GenerateCombinations(treePoints, 2) {
+		tree1, tree2 := pair[0], pair[1]
+		perpX, perpY := -(tree2.y - tree1.y), tree2.x-tree1.x
+
+		for _, sign := range []int{1, -1} {
+			corner3 := Point{tree1.x + sign*perpX, tree1.y + sign*perpY}
+			corner4 := Point{tree2.x + sign*perpX, tree2.y + sign*perpY}
+			if treeSet[corner3] && treeSet[corner4] {
+				squareCount++
+			}
+		}
+	}
+
+	// Every square has 4 sides, so it was found 4 times.
+	return squareCount / 4
 }
 
 func Solve() *day03 {
