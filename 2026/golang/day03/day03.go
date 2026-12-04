@@ -9,11 +9,21 @@ type day03 struct {
 }
 
 func (d *day03) Part1() any {
-	for _, line := range d.trees {
-		utils.Combinations(line, 2)
+	squareCount := 0
+
+	for lineIdx, line := range d.trees {
+		for _, pair := range utils.Combinations(line, 2) {
+			tree1, tree2 := pair[0], pair[1]
+			distBetweenTrees := utils.Abs(tree1 - tree2)
+
+			bottomIdx := lineIdx + distBetweenTrees
+			if bottomIdx < len(d.trees) && utils.Contains(d.trees[bottomIdx], tree1) && utils.Contains(d.trees[bottomIdx], tree2) {
+				squareCount++
+			}
+		}
 	}
 
-	return 0
+	return squareCount
 }
 
 func (d *day03) Part2() any {
