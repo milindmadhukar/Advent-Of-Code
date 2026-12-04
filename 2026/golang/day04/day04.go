@@ -3,7 +3,6 @@ package day04
 import (
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/milindmadhukar/Advent-Of-Code/2026/golang/utils"
 )
@@ -14,9 +13,6 @@ type day04 struct {
 	colours  []string
 }
 
-// fits reports whether an instruction list of instructionLen colours can
-// print barcode: every position printed by the same instruction (idx, idx+len,
-// idx+2*len, ...) must not disagree on a known colour.
 func fits(colours []byte, instructionLen int) bool {
 	for slot := range instructionLen {
 		var slotColour byte
@@ -40,7 +36,7 @@ func fits(colours []byte, instructionLen int) bool {
 func (d *day04) minInstructions(barcode []string) int {
 	colours := []byte(strings.Join(barcode, ""))
 
-	for instructionLen := 1; instructionLen < len(colours); instructionLen++ {
+	for instructionLen := range utils.GenerateRange(1, len(colours)) {
 		if fits(colours, instructionLen) {
 			return instructionLen
 		}
@@ -50,19 +46,7 @@ func (d *day04) minInstructions(barcode []string) int {
 }
 
 func (d *day04) Part1() any {
-	instructionCounts := make([]int, len(d.barcodes))
-
-	var wg sync.WaitGroup
-	for barcodeIdx, barcode := range d.barcodes {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			instructionCounts[barcodeIdx] = d.minInstructions(barcode)
-		}()
-	}
-	wg.Wait()
-
-	return utils.Sum(instructionCounts)
+	return utils.Sum(utils.Map(d.minInstructions, d.barcodes))
 }
 
 func (d *day04) Part2() any {
