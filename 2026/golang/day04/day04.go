@@ -14,61 +14,39 @@ type day04 struct {
 	colours  []string
 }
 
-func shortestRepeatingKMP(s string) string {
-	n := len(s)
-	if n == 0 {
-		return ""
-	}
+// fits reports whether an instruction list of instructionLen colours can
+// print barcode: every position printed by the same instruction (idx, idx+len,
+// idx+2*len, ...) must not disagree on a known colour.
+func fits(colours []byte, instructionLen int) bool {
+	for slot := range instructionLen {
+		var slotColour byte
+		for idx := slot; idx < len(colours); idx += instructionLen {
+			char := colours[idx]
+			if char == '?' {
+				continue
+			}
 
-	lps := make([]int, n)
-	length := 0
-	i := 1
-
-	for i < n {
-		if s[i] == s[length] {
-			length++
-			lps[i] = length
-			i++
-		} else if length != 0 {
-			length = lps[length-1]
-		} else {
-			lps[i] = 0
-			i++
+			if slotColour == 0 {
+				slotColour = char
+			} else if slotColour != char {
+				return false
+			}
 		}
 	}
 
-	longestBorder := lps[n-1]
-	blockLen := n - longestBorder
-
-	if longestBorder > 0 {
-		return s[:blockLen]
-	}
-
-	return s
+	return true
 }
 
 func (d *day04) minInstructions(barcode []string) int {
-	minLength := len(barcode)
-	var unknownIdxs []int
-	for idx, char := range barcode {
-		if char == "?" {
-			unknownIdxs = append(unknownIdxs, idx)
+	colours := []byte(strings.Join(barcode, ""))
+
+	for instructionLen := 1; instructionLen < len(colours); instructionLen++ {
+		if fits(colours, instructionLen) {
+			return instructionLen
 		}
 	}
 
-	filled := slices.Clone(barcode)
-	for fill := range utils.GeneratePermutations(d.colours, len(unknownIdxs)) {
-		for i, idx := range unknownIdxs {
-			filled[idx] = fill[i]
-		}
-		candidate := strings.Join(filled, "")
-		shortestSubstr := shortestRepeatingKMP(candidate)
-		if len(shortestSubstr) < minLength {
-			minLength = len(shortestSubstr)
-		}
-	}
-
-	return minLength
+	return len(colours)
 }
 
 func (d *day04) Part1() any {
@@ -88,7 +66,7 @@ func (d *day04) Part1() any {
 }
 
 func (d *day04) Part2() any {
-	return 0
+	return d.minInstructions(slices.Concat(d.barcodes...))
 }
 
 func Solve() *day04 {
