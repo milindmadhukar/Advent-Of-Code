@@ -5,7 +5,7 @@ import (
 )
 
 type day03 struct {
-	trees [][]int // column indexes of '#' in each row
+	trees [][]int
 }
 
 type Point struct {
@@ -43,8 +43,6 @@ func (d *day03) Part2() any {
 
 	squareCount := 0
 
-	// Each pair of trees is one side of a square; the other two corners sit
-	// one perpendicular step away, on either side of that side.
 	for pair := range utils.GenerateCombinations(treePoints, 2) {
 		tree1, tree2 := pair[0], pair[1]
 		perpX, perpY := -(tree2.y - tree1.y), tree2.x-tree1.x
@@ -58,7 +56,6 @@ func (d *day03) Part2() any {
 		}
 	}
 
-	// Every square has 4 sides, so it was found 4 times.
 	return squareCount / 4
 }
 
