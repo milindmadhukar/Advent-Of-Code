@@ -36,7 +36,7 @@ func fits(colours []byte, instructionLen int) bool {
 func (d *day04) minInstructions(barcode []string) int {
 	colours := []byte(strings.Join(barcode, ""))
 
-	for instructionLen := range utils.GenerateRange(1, len(colours)) {
+	for instructionLen := 1; instructionLen < len(colours); instructionLen++ {
 		if fits(colours, instructionLen) {
 			return instructionLen
 		}
