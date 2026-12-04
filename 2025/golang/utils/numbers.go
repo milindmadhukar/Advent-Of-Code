@@ -43,3 +43,18 @@ func Product[T Number](numbers []T) T {
 	}
 	return product
 }
+
+func Min[T Number](a, b T) T {
+	if a < b {
+		return a
+	}
+	return b
+}
+
+func Max[T Number](a, b T) T {
+	if a > b {
+		return a
+	}
+	return b
+}
+
