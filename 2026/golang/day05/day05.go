@@ -2,7 +2,6 @@ package day05
 
 import (
 	"maps"
-	"math"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,6 +13,8 @@ type day05 struct {
 	buttons []string
 }
 
+// press returns the display after pushing button. With part2 on, a press
+// that would show more than 4 digits does nothing.
 func (d *day05) press(currentVal string, button string, part2 bool) string {
 	prevVal := currentVal
 
@@ -53,49 +54,49 @@ func (d *day05) press(currentVal string, button string, part2 bool) string {
 	return currentVal
 }
 
-// reachable returns the displays you can get to from "0".
-// Part 1: displays after exactly maxPresses presses.
-// Part 2: every display reached along the way, stopping once nothing new appears.
-func (d *day05) reachable(maxPresses int, part2 bool) map[string]bool {
-	displays := map[string]bool{"0": true}
-
-	for presses := 0; presses < maxPresses; presses++ {
-		nextDisplays := make(map[string]bool)
-		if part2 {
-			maps.Copy(nextDisplays, displays)
-		}
-
-		for currentVal := range displays {
-			for _, button := range d.buttons {
-				nextDisplays[d.press(currentVal, button, part2)] = true
-			}
-		}
-
-		if part2 && len(nextDisplays) == len(displays) {
-			break
-		}
-		displays = nextDisplays
+func (d *day05) Calculator(buttons []string, part2 bool) int {
+	currentVal := "0"
+	for _, button := range buttons {
+		currentVal = d.press(currentVal, button, part2)
 	}
 
-	return displays
+	res, _ := strconv.Atoi(currentVal)
+	return res
 }
 
-func sumDistinct(displays map[string]bool) int {
+func (d *day05) Part1() any {
 	numMap := make(map[int]bool)
-	for displayVal := range displays {
+	for _, buttonPresses := range utils.Permutations(d.buttons, 3) {
+		numMap[d.Calculator(buttonPresses, false)] = true
+	}
+
+	sortedKeys := slices.Sorted(maps.Keys(numMap))
+	return utils.Sum(sortedKeys)
+}
+
+func (d *day05) Part2() any {
+	// Every display reachable from "0" by any number of presses.
+	seen := map[string]bool{"0": true}
+	queue := []string{"0"}
+	for len(queue) > 0 {
+		currentVal := queue[0]
+		queue = queue[1:]
+		for _, button := range d.buttons {
+			nextVal := d.press(currentVal, button, true)
+			if !seen[nextVal] {
+				seen[nextVal] = true
+				queue = append(queue, nextVal)
+			}
+		}
+	}
+
+	numMap := make(map[int]bool)
+	for displayVal := range seen {
 		num, _ := strconv.Atoi(displayVal)
 		numMap[num] = true
 	}
 
 	return utils.Sum(slices.Collect(maps.Keys(numMap)))
-}
-
-func (d *day05) Part1() any {
-	return sumDistinct(d.reachable(3, false))
-}
-
-func (d *day05) Part2() any {
-	return sumDistinct(d.reachable(math.MaxInt, true))
 }
 
 func Solve() *day05 {
