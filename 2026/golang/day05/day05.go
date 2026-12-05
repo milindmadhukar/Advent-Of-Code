@@ -53,28 +53,27 @@ func (d *day05) press(currentVal string, button string, part2 bool) string {
 	return currentVal
 }
 
-// reachable returns the displays you can get to from "0".
-// Part 1: displays after exactly maxPresses presses.
-// Part 2: every display reached along the way, stopping once nothing new appears.
 func (d *day05) reachable(maxPresses int, part2 bool) map[string]bool {
 	displays := map[string]bool{"0": true}
+	newDisplays := displays
 
-	for presses := 0; presses < maxPresses; presses++ {
+	for presses := 0; presses < maxPresses && len(newDisplays) > 0; presses++ {
 		nextDisplays := make(map[string]bool)
-		if part2 {
-			maps.Copy(nextDisplays, displays)
-		}
-
-		for currentVal := range displays {
+		for currentVal := range newDisplays {
 			for _, button := range d.buttons {
-				nextDisplays[d.press(currentVal, button, part2)] = true
+				nextVal := d.press(currentVal, button, part2)
+				if !part2 || !displays[nextVal] {
+					nextDisplays[nextVal] = true
+				}
 			}
 		}
 
-		if part2 && len(nextDisplays) == len(displays) {
-			break
+		if part2 {
+			maps.Copy(displays, nextDisplays)
+		} else {
+			displays = nextDisplays
 		}
-		displays = nextDisplays
+		newDisplays = nextDisplays
 	}
 
 	return displays
