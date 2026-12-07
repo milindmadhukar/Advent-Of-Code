@@ -122,7 +122,10 @@ func (d *day07) Part1() any {
 }
 
 func (d *day07) Part2() any {
-	xPosition := d.solveAllPositions()["X"]
+	positions := d.solveAllPositions()
+	visualize(d.instructions, positions, "day07/locations.gif")
+
+	xPosition := positions["X"]
 	return fmt.Sprintf("%d,%d", xPosition.x, xPosition.y)
 }
 
